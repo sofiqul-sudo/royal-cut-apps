@@ -1,0 +1,22 @@
+{
+  "rules": {
+    "salons": {
+      "SALON_001": {
+        ".read": true,
+        ".write": "auth != null && (root.child('staff').child(auth.uid).val() === true || (newData.child('currentToken').val() === data.child('currentToken').val() && newData.child('epoch').val() === data.child('epoch').val() && newData.child('lastIssuedToken').val() === data.child('lastIssuedToken').val() + 1))",
+        "currentToken": { ".validate": "newData.isNumber() && newData.val() >= 0" },
+        "lastIssuedToken": { ".validate": "newData.isNumber() && newData.val() >= 0" },
+        "epoch": { ".validate": "newData.isNumber()" },
+        "name": { ".validate": "newData.isString() && newData.val().length < 60" },
+        "waitingTokens": { ".validate": "true" },
+        "$other": { ".validate": false }
+      }
+    },
+    "pushTokens": {
+      "SALON_001": {
+        ".write": "auth != null && root.child('staff').child(auth.uid).val() === true",
+        "$k": { ".write": "auth != null" }
+      }
+    }
+  }
+}

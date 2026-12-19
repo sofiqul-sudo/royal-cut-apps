@@ -1,0 +1,1083 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Royal Cut Salon — Staff App</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Plus Jakarta Sans & Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-deep: #070a12;
+      --emerald: #10b981;
+      --amber: #f59e0b;
+      --violet: #8b5cf6;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      font-family: 'Plus Jakarta Sans', 'Inter', system-ui, -apple-system, sans-serif;
+      color: #f8fafc;
+      background:
+        radial-gradient(circle at 18% 12%, rgba(139, 92, 246, 0.24), transparent 36%),
+        radial-gradient(circle at 86% 24%, rgba(245, 158, 11, 0.16), transparent 34%),
+        radial-gradient(circle at 50% 88%, rgba(16, 185, 129, 0.20), transparent 40%),
+        linear-gradient(145deg, #070a12 0%, #0d1120 48%, #14182b 100%);
+      overflow-x: hidden;
+    }
+
+    /* Ambient floating 3D orbs */
+    @keyframes floatOrbSlow {
+      0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+      50% { transform: translate3d(16px, -22px, 0) scale(1.06); }
+    }
+    @keyframes floatOrbReverse {
+      0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+      50% { transform: translate3d(-18px, 18px, 0) scale(1.08); }
+    }
+    .orb-1 { animation: floatOrbSlow 12s ease-in-out infinite; }
+    .orb-2 { animation: floatOrbReverse 14s ease-in-out infinite; }
+    .orb-3 { animation: floatOrbSlow 16s ease-in-out infinite; }
+
+    /* Tactile 3D phone chassis */
+    .phone-chassis {
+      background: linear-gradient(165deg, rgba(19, 24, 42, 0.90) 0%, rgba(10, 13, 22, 0.96) 100%);
+      backdrop-filter: blur(28px);
+      -webkit-backdrop-filter: blur(28px);
+      box-shadow:
+        0 40px 90px -20px rgba(0, 0, 0, 0.88),
+        0 0 0 1px rgba(255, 255, 255, 0.12),
+        inset 0 1px 0 rgba(255, 255, 255, 0.24),
+        inset 0 -1px 0 rgba(255, 255, 255, 0.04);
+    }
+
+    /* Frosted 3D glass card */
+    .glass-card {
+      background: linear-gradient(145deg, rgba(255, 255, 255, 0.085) 0%, rgba(255, 255, 255, 0.025) 100%);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-top-color: rgba(255, 255, 255, 0.24);
+      border-left-color: rgba(255, 255, 255, 0.18);
+      box-shadow:
+        0 16px 38px -12px rgba(0, 0, 0, 0.58),
+        inset 0 1px 0 rgba(255, 255, 255, 0.16);
+    }
+
+    /* 3D Hero Serving Card */
+    .hero-3d-wrapper {
+      perspective: 1100px;
+    }
+    .hero-3d-card {
+      transform-style: preserve-3d;
+      transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.4s ease;
+      background:
+        radial-gradient(circle at 20% 0%, rgba(255, 255, 255, 0.14), transparent 45%),
+        linear-gradient(155deg, rgba(29, 36, 61, 0.92) 0%, rgba(12, 16, 29, 0.96) 100%);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      border-top-color: rgba(255, 255, 255, 0.32);
+      box-shadow:
+        0 28px 60px -18px rgba(0, 0, 0, 0.8),
+        0 0 0 1px rgba(255, 255, 255, 0.05),
+        inset 0 1px 1px rgba(255, 255, 255, 0.26);
+    }
+    .hero-3d-card:hover {
+      transform: translateY(-2px) rotateX(2deg) rotateY(-1.5deg);
+    }
+
+    /* Embossed metallic token text */
+    .token-emboss {
+      background: linear-gradient(180deg, #ffffff 15%, #cbd5e1 65%, #94a3b8 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 8px 18px rgba(0, 0, 0, 0.55));
+    }
+
+    /* Tactile 3D Primary Emerald Button */
+    .btn-3d-emerald {
+      background: linear-gradient(180deg, #34d399 0%, #10b981 55%, #059669 100%);
+      color: #032218;
+      border: none;
+      border-top: 1px solid rgba(255, 255, 255, 0.65);
+      box-shadow:
+        0 6px 0 #047857,
+        0 14px 30px -6px rgba(16, 185, 129, 0.52),
+        inset 0 1px 2px rgba(255, 255, 255, 0.65);
+      transition: transform 0.14s ease, box-shadow 0.14s ease, filter 0.14s ease;
+    }
+    .btn-3d-emerald:hover {
+      filter: brightness(1.06);
+      transform: translateY(-1px);
+      box-shadow:
+        0 7px 0 #047857,
+        0 18px 34px -6px rgba(16, 185, 129, 0.62),
+        inset 0 1px 2px rgba(255, 255, 255, 0.75);
+    }
+    .btn-3d-emerald:active {
+      transform: translateY(4px);
+      box-shadow:
+        0 2px 0 #047857,
+        0 6px 14px -4px rgba(16, 185, 129, 0.45),
+        inset 0 1px 1px rgba(255, 255, 255, 0.4);
+    }
+
+    /* Tactile 3D Indigo/Violet Button */
+    .btn-3d-indigo {
+      background: linear-gradient(180deg, #818cf8 0%, #6366f1 60%, #4f46e5 100%);
+      color: #ffffff;
+      border: none;
+      border-top: 1px solid rgba(255, 255, 255, 0.45);
+      box-shadow:
+        0 5px 0 #3730a3,
+        0 12px 24px -6px rgba(99, 102, 241, 0.48),
+        inset 0 1px 1px rgba(255, 255, 255, 0.4);
+      transition: transform 0.14s ease, box-shadow 0.14s ease, filter 0.14s ease;
+    }
+    .btn-3d-indigo:hover {
+      filter: brightness(1.07);
+      transform: translateY(-1px);
+    }
+    .btn-3d-indigo:active {
+      transform: translateY(4px);
+      box-shadow: 0 1px 0 #3730a3;
+    }
+
+    /* Tactile 3D Glass Button */
+    .btn-3d-glass {
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.12) 0%, rgba(255, 255, 255, 0.045) 100%);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-top-color: rgba(255, 255, 255, 0.28);
+      box-shadow:
+        0 4px 0 rgba(0, 0, 0, 0.36),
+        0 10px 20px -8px rgba(0, 0, 0, 0.5),
+        inset 0 1px 0 rgba(255, 255, 255, 0.18);
+      transition: transform 0.14s ease, box-shadow 0.14s ease, background 0.2s ease;
+    }
+    .btn-3d-glass:hover {
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.17) 0%, rgba(255, 255, 255, 0.07) 100%);
+      transform: translateY(-1px);
+    }
+    .btn-3d-glass:active {
+      transform: translateY(3px);
+      box-shadow: 0 1px 0 rgba(0, 0, 0, 0.4);
+    }
+
+    /* Tactile 3D Rose Button */
+    .btn-3d-rose {
+      background: linear-gradient(180deg, #fb7185 0%, #e11d48 100%);
+      color: #ffffff;
+      border: none;
+      border-top: 1px solid rgba(255, 255, 255, 0.45);
+      box-shadow:
+        0 4px 0 #9f1239,
+        0 12px 24px -6px rgba(225, 29, 72, 0.5);
+      transition: transform 0.12s ease, box-shadow 0.12s ease;
+    }
+    .btn-3d-rose:active {
+      transform: translateY(3px);
+      box-shadow: 0 1px 0 #9f1239;
+    }
+
+    /* Custom sleek scrollbar */
+    .thin-scroll::-webkit-scrollbar {
+      width: 5px;
+    }
+    .thin-scroll::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    .thin-scroll::-webkit-scrollbar-thumb {
+      background: rgba(255, 255, 255, 0.16);
+      border-radius: 9999px;
+    }
+
+    /* Print styling for QR modal */
+    @media print {
+      body * {
+        visibility: hidden;
+      }
+      #qrPrintArea, #qrPrintArea * {
+        visibility: visible;
+      }
+      #qrPrintArea {
+        position: fixed;
+        inset: 0;
+        background: #ffffff !important;
+        color: #0f172a !important;
+        display: flex !important;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        padding: 40px;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex items-center justify-center sm:p-6 antialiased selection:bg-emerald-500/30 selection:text-emerald-200 relative">
+
+  <!-- Ambient Background 3D Orbs -->
+  <div class="pointer-events-none fixed inset-0 overflow-hidden -z-10">
+    <div class="orb-1 absolute -top-24 -left-24 w-96 h-96 rounded-full bg-violet-600/25 blur-[110px]"></div>
+    <div class="orb-2 absolute top-1/3 -right-24 w-80 h-80 rounded-full bg-amber-500/20 blur-[110px]"></div>
+    <div class="orb-3 absolute -bottom-24 left-1/3 w-96 h-96 rounded-full bg-emerald-500/20 blur-[120px]"></div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toastBox" class="fixed top-5 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-all duration-300 transform -translate-y-3 w-[90%] max-w-xs">
+    <div id="toastContent" class="px-4 py-3 rounded-2xl border text-xs font-semibold shadow-2xl text-center backdrop-blur-xl"></div>
+  </div>
+
+  <!-- 3D Mobile Staff App Chassis -->
+  <main class="phone-chassis w-full sm:max-w-[420px] min-h-screen sm:min-h-[820px] sm:max-h-[900px] sm:rounded-[2.85rem] flex flex-col overflow-hidden relative">
+
+    <!-- Internal Ambient Orbs -->
+    <div class="pointer-events-none absolute inset-0 overflow-hidden -z-10">
+      <div class="orb-2 absolute -top-16 right-0 w-56 h-56 rounded-full bg-violet-500/20 blur-[70px]"></div>
+      <div class="orb-1 absolute top-52 -left-16 w-52 h-52 rounded-full bg-amber-400/12 blur-[70px]"></div>
+      <div class="orb-3 absolute bottom-10 right-4 w-60 h-60 rounded-full bg-emerald-500/18 blur-[80px]"></div>
+    </div>
+
+    <!-- Header -->
+    <header class="px-5 py-4 bg-white/[0.03] border-b border-white/[0.08] flex items-center justify-between shrink-0 sticky top-0 z-20 backdrop-blur-xl">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-emerald-400 via-teal-500 to-cyan-600 flex items-center justify-center shadow-lg shadow-emerald-900/50 border-t border-white/50">
+          <!-- Scissors Icon SVG -->
+          <svg class="w-5 h-5 text-slate-950" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+            <circle cx="6" cy="6" r="2.5"></circle>
+            <circle cx="6" cy="18" r="2.5"></circle>
+            <path stroke-linecap="round" stroke-linejoin="round" d="M20 4L8.12 15.88M14.47 14.48L20 20M8.12 8.12L12 12" />
+          </svg>
+        </div>
+        <div>
+          <h1 class="text-[15px] font-extrabold tracking-tight text-white leading-tight">Royal Cut Salon</h1>
+          <div class="flex items-center gap-1.5 mt-0.5">
+            <span id="syncDot" class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
+            <p id="syncStatusText" class="text-[11px] font-semibold text-amber-300">Offline Cache <span class="text-slate-400 font-mono">• SALON_001</span></p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Sound Mute / Unmute Toggle -->
+      <button id="btnMuteToggle" type="button" title="Toggle Chime Sound"
+        class="btn-3d-glass px-3 py-1.5 rounded-xl text-slate-100 text-xs font-semibold flex items-center gap-1.5 cursor-pointer">
+        <span id="muteIcon" class="text-sm">🔔</span>
+        <span id="muteLabel">Sound</span>
+      </button>
+    </header>
+
+    <!-- Main Scrollable Content -->
+    <div class="flex-1 overflow-y-auto thin-scroll p-5 space-y-5">
+
+      <!-- 1. NOW SERVING 3D HERO CARD -->
+      <section class="hero-3d-wrapper">
+        <div class="hero-3d-card rounded-[2rem] p-5 text-center relative overflow-hidden">
+          <div class="pointer-events-none absolute -top-20 -right-20 w-44 h-44 rounded-full bg-white/[0.06] blur-2xl"></div>
+
+          <div class="flex items-center justify-between mb-2">
+            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/15 border border-emerald-400/30 text-[10px] font-bold uppercase tracking-wider text-emerald-300">
+              <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-ping"></span>
+              Now Serving
+            </span>
+            <span id="heroSyncBadge" class="text-[10px] font-semibold text-slate-400">Sync: <strong class="text-amber-300">Local Cache</strong></span>
+          </div>
+
+          <div id="currentTokenDisplay" class="token-emboss text-7xl font-black tabular-nums tracking-tight leading-none my-3">
+            #0
+          </div>
+
+          <!-- Stats Row -->
+          <div class="grid grid-cols-2 gap-3 my-4">
+            <div class="rounded-2xl bg-white/[0.045] border border-white/[0.08] p-3">
+              <p class="text-[10px] font-semibold uppercase tracking-wider text-slate-400">Waiting Queue</p>
+              <div id="waitingCountDisplay" class="text-2xl font-extrabold text-amber-300 mt-0.5 tabular-nums">0</div>
+            </div>
+            <div class="rounded-2xl bg-white/[0.045] border border-white/[0.08] p-3">
+              <p class="text-[10px] font-semibold uppercase tracking-wider text-slate-400">Issued Today</p>
+              <div id="totalIssuedDisplay" class="text-2xl font-extrabold text-indigo-300 mt-0.5 tabular-nums">0</div>
+            </div>
+          </div>
+
+          <!-- Primary Call Next Customer Button -->
+          <button id="btnCallNext" type="button"
+            class="btn-3d-emerald w-full py-4 px-5 rounded-2xl font-extrabold text-[15px] tracking-wide flex items-center justify-center gap-2 cursor-pointer">
+            <span>Call Next Customer (+1)</span>
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.6" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6" />
+            </svg>
+          </button>
+        </div>
+      </section>
+
+      <!-- 2. QUICK ACTION: ADD WALK-IN TOKEN -->
+      <section>
+        <button id="btnAddWalkIn" type="button"
+          class="btn-3d-indigo w-full py-3.5 px-5 rounded-2xl font-extrabold text-sm tracking-wide flex items-center justify-center gap-2 cursor-pointer">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+          </svg>
+          <span>Add Walk-in Token</span>
+        </button>
+        <p class="text-[10px] text-center text-slate-400 mt-2">
+          Atomically issues <strong class="text-slate-200">1 single sequential token</strong> to the live queue.
+        </p>
+      </section>
+
+      <!-- 3. PERMANENT SALON QR CODE CARD -->
+      <section class="glass-card rounded-3xl p-4 flex items-center gap-4">
+        <div class="bg-white p-2 rounded-2xl shrink-0 shadow-lg">
+          <div id="salonQrMini" class="w-20 h-20"></div>
+        </div>
+        <div class="flex-1 min-w-0">
+          <span class="inline-block px-2 py-0.5 rounded-md bg-violet-500/20 border border-violet-400/30 text-violet-300 text-[10px] font-bold mb-1">
+            Permanent Counter QR
+          </span>
+          <h2 class="text-sm font-extrabold text-white leading-tight truncate">Royal Cut Salon</h2>
+          <p class="text-[11px] font-mono text-emerald-300 mt-0.5 truncate">?salon=SALON_001</p>
+          <button id="btnOpenQrModal" type="button"
+            class="btn-3d-glass mt-2.5 px-3 py-1.5 rounded-xl text-[11px] font-bold text-slate-100 inline-flex items-center gap-1.5 cursor-pointer">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+              <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+            </svg>
+            Preview / Print QR
+          </button>
+        </div>
+      </section>
+
+      <!-- 4. LIVE WAITING QUEUE LIST -->
+      <section class="glass-card rounded-3xl p-4 space-y-3">
+        <div class="flex items-center justify-between">
+          <h2 class="text-xs font-extrabold uppercase tracking-[0.14em] text-slate-300">Live Waiting Queue</h2>
+          <span id="queueHeaderBadge" class="text-[11px] font-semibold text-amber-300">0 upcoming</span>
+        </div>
+        <div id="waitingQueueList" class="space-y-2 max-h-56 overflow-y-auto thin-scroll pr-1">
+          <!-- Dynamically populated -->
+        </div>
+      </section>
+
+      <!-- 5. DAY CONTROLS -->
+      <section class="glass-card rounded-3xl p-4 space-y-3">
+        <div class="flex items-center justify-between">
+          <div>
+            <h2 class="text-xs font-extrabold uppercase tracking-[0.14em] text-slate-300">Day Controls</h2>
+            <p class="text-[11px] text-slate-400 mt-0.5">End of day counter management</p>
+          </div>
+        </div>
+        <button id="btnOpenResetModal" type="button"
+          class="btn-3d-glass w-full py-3 px-4 rounded-2xl text-rose-300 hover:text-rose-200 border-rose-500/25 text-xs font-bold flex items-center justify-center gap-2 cursor-pointer">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+          </svg>
+          <span>Reset Day Queue</span>
+        </button>
+      </section>
+
+    </div>
+
+    <!-- ================================================================= -->
+    <!-- MODAL 1: PERMANENT QR CODE PREVIEW / PRINT                        -->
+    <!-- ================================================================= -->
+    <div id="qrModal" class="hidden absolute inset-0 z-40 bg-slate-950/90 backdrop-blur-2xl flex-col justify-between p-6">
+      <div class="flex items-center justify-between">
+        <div>
+          <h3 class="text-base font-extrabold text-white">Permanent Salon QR</h3>
+          <p class="text-xs text-slate-400">Display or print at the counter</p>
+        </div>
+        <button id="btnCloseQrModal" type="button"
+          class="btn-3d-glass w-9 h-9 rounded-xl text-slate-200 flex items-center justify-center text-sm font-bold cursor-pointer">
+          ✕
+        </button>
+      </div>
+
+      <div id="qrPrintArea" class="flex-1 flex flex-col items-center justify-center my-4 text-center space-y-5">
+        <div class="bg-white p-5 rounded-[2rem] shadow-2xl">
+          <div id="salonQrLarge" class="w-52 h-52"></div>
+        </div>
+        <div>
+          <h4 class="text-xl font-extrabold text-white">Royal Cut Salon</h4>
+          <p class="text-xs text-slate-400 mt-1">Scan to get your live token &amp; 30s ringtone alert</p>
+          <div class="inline-flex items-center gap-2 mt-3 px-3.5 py-1.5 rounded-xl bg-white/[0.07] border border-white/[0.15]">
+            <span class="text-xs font-mono font-bold text-emerald-300">?salon=SALON_001</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex gap-3">
+        <button id="btnPrintQr" type="button"
+          class="btn-3d-emerald flex-1 py-3 rounded-2xl text-sm font-extrabold flex items-center justify-center gap-2 cursor-pointer">
+          <span>🖨️</span>
+          <span>Print QR</span>
+        </button>
+        <button id="btnDoneQrModal" type="button"
+          class="btn-3d-glass flex-1 py-3 rounded-2xl text-slate-200 text-sm font-bold cursor-pointer">
+          Close
+        </button>
+      </div>
+    </div>
+
+    <!-- ================================================================= -->
+    <!-- MODAL 2: RESET DAY QUEUE CONFIRMATION                             -->
+    <!-- ================================================================= -->
+    <div id="resetModal" class="hidden absolute inset-0 z-40 bg-slate-950/80 backdrop-blur-md items-center justify-center p-6">
+      <div class="glass-card w-full rounded-3xl p-6 shadow-2xl">
+        <div class="w-11 h-11 rounded-2xl bg-rose-500/20 border border-rose-400/30 flex items-center justify-center text-rose-300 mb-3">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+          </svg>
+        </div>
+        <h3 class="text-lg font-extrabold text-white">Reset Day Queue?</h3>
+        <p class="text-sm text-slate-400 mt-1.5 leading-relaxed">
+          This will clear all waiting tokens and reset <strong class="text-white">Now Serving</strong> and <strong class="text-white">Issued Today</strong> back to <strong class="text-white">#0</strong>.
+        </p>
+        <div class="flex gap-3 mt-6">
+          <button id="btnCancelReset" type="button"
+            class="btn-3d-glass flex-1 py-2.5 px-4 rounded-xl text-slate-200 text-sm font-bold cursor-pointer">
+            Cancel
+          </button>
+          <button id="btnConfirmReset" type="button"
+            class="btn-3d-rose flex-1 py-2.5 px-4 rounded-xl text-white text-sm font-bold cursor-pointer">
+            Reset Queue
+          </button>
+        </div>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- Firebase Modular SDK + Staff Queue Logic -->
+  <script type="module">
+    const FB_APP_URL = 'https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js';
+    const FB_DB_URL = 'https://www.gstatic.com/firebasejs/11.6.1/firebase-database.js';
+    const FB_AUTH_URL = 'https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js';
+    let initializeApp, getDatabase, ref, onValue, runTransaction, set;
+    let staffAuth = null, loginFn = null;
+
+    // =========================================================================
+    // 1. FIREBASE CONFIGURATION PLACEHOLDER
+    // Replace these placeholder values with your real Firebase project config.
+    // =========================================================================
+    const FIREBASE_CONFIG = {
+      apiKey: 'AIzaSyCVPtRzgMjoxPZre0Yd4rYzWApCG5qrKRM',
+      authDomain: 'royal-cut-salon-42020.firebaseapp.com',
+      databaseURL: 'https://royal-cut-salon-42020-default-rtdb.asia-southeast1.firebasedatabase.app',
+      projectId: 'royal-cut-salon-42020',
+      storageBucket: 'royal-cut-salon-42020.firebasestorage.app',
+      messagingSenderId: '227238938093',
+      appId: '1:227238938093:web:453fe528836ffee01293e4',
+      measurementId: 'G-KFFGQ2NCQ2'
+    };
+
+    const STORAGE_KEY = 'royal_cut_salon_staff_prod_v1';
+    const SALON_ID = 'SALON_001';
+    const SALON_NAME = 'Royal Cut Salon';
+    const DB_PATH = `salons/${SALON_ID}`;
+
+    const DEFAULT_STATE = {
+      name: SALON_NAME,
+      currentToken: 0,
+      lastIssuedToken: 0,
+      waitingTokens: [],
+      isMuted: false
+    };
+
+    let state = { ...DEFAULT_STATE };
+    let db = null;
+    let isFirebaseConnected = false;
+    let audioCtx = null;
+    let toastTimer = null;
+
+    const $ = (id) => document.getElementById(id);
+const withTimeout = (p, ms) => Promise.race([p, new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), ms))]);
+const runTx = (r, fn) => withTimeout(runTransaction(r, fn), 10000);
+const normalizeTokens = (l) => (Array.isArray(l) ? l : (l && typeof l === 'object' ? Object.values(l) : [])).map(Number).filter((n) => Number.isInteger(n) && n > 0).sort((a, b) => a - b);
+const requireOnline = () => { if (hasValidFirebaseConfig(FIREBASE_CONFIG)) { if (!(db && isFirebaseConnected)) { showToast('Offline. Reconnect to manage the queue.', 'rose'); return false; } if (!(staffAuth && staffAuth.currentUser)) { showToast('Please sign in first.', 'rose'); return false; } } return true; };
+
+    // =========================================================================
+    // 2. SAFE LOCALSTORAGE FALLBACK CACHE
+    // =========================================================================
+    function normalizeWaitingTokens(rawList) {
+      if (!Array.isArray(rawList)) return [];
+      const seen = new Set();
+      const cleaned = [];
+      rawList.forEach((val) => {
+        const num = Number(val);
+        if (Number.isInteger(num) && num > 0 && !seen.has(num)) {
+          seen.add(num);
+          cleaned.push(num);
+        }
+      });
+      return cleaned.sort((a, b) => a - b);
+    }
+
+    function loadCache() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return;
+        const parsed = JSON.parse(raw);
+        if (!parsed || typeof parsed !== 'object') return;
+
+        state = {
+          name: typeof parsed.name === 'string' && parsed.name.trim() ? parsed.name.trim() : SALON_NAME,
+          currentToken: Number.isInteger(Number(parsed.currentToken)) && Number(parsed.currentToken) >= 0 ? Math.floor(Number(parsed.currentToken)) : 0,
+          lastIssuedToken: Number.isInteger(Number(parsed.lastIssuedToken)) && Number(parsed.lastIssuedToken) >= 0 ? Math.floor(Number(parsed.lastIssuedToken)) : 0,
+          waitingTokens: normalizeWaitingTokens(parsed.waitingTokens),
+          isMuted: Boolean(parsed.isMuted)
+        };
+      } catch (err) {
+        state = { ...DEFAULT_STATE };
+      }
+    }
+
+    function saveCache() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (err) {
+        // Ignore storage quota errors
+      }
+    }
+
+    // =========================================================================
+    // 3. FIREBASE REALTIME DATABASE INITIALIZATION & LIVE SYNC
+    // =========================================================================
+    function hasValidFirebaseConfig(cfg) {
+      return Boolean(
+        cfg &&
+        cfg.apiKey && !cfg.apiKey.startsWith('YOUR_') &&
+        cfg.databaseURL && !cfg.databaseURL.includes('YOUR_PROJECT_ID')
+      );
+    }
+
+    function updateSyncIndicator(connected, label) {
+      isFirebaseConnected = connected;
+      const dot = $('syncDot');
+      const statusText = $('syncStatusText');
+      const heroBadge = $('heroSyncBadge');
+
+      if (connected) {
+        if (dot) dot.className = 'w-2 h-2 rounded-full bg-emerald-400 animate-pulse';
+        if (statusText) statusText.innerHTML = `<span class="text-emerald-300">${label || 'Live • Firebase'}</span> <span class="text-slate-400 font-mono">• ${SALON_ID}</span>`;
+        if (heroBadge) heroBadge.innerHTML = `Sync: <strong class="text-emerald-300">Firebase Live</strong>`;
+      } else {
+        if (dot) dot.className = 'w-2 h-2 rounded-full bg-amber-400 animate-pulse';
+        if (statusText) statusText.innerHTML = `<span class="text-amber-300">${label || 'Offline Cache'}</span> <span class="text-slate-400 font-mono">• ${SALON_ID}</span>`;
+        if (heroBadge) heroBadge.innerHTML = `Sync: <strong class="text-amber-300">Local Cache</strong>`;
+      }
+    }
+
+    function showLogin() {
+      let o = $('loginOverlay');
+      if (!o) {
+        o = document.createElement('div');
+        o.id = 'loginOverlay';
+        o.className = 'fixed inset-0 z-[100] flex items-center justify-center p-6 bg-slate-950';
+        o.innerHTML = '<form id="loginForm" class="w-full max-w-xs space-y-3"><h1 class="text-xl font-extrabold text-white text-center">Royal Cut Staff Login</h1><input id="loginEmail" type="email" placeholder="Email" class="w-full px-3 py-3 rounded-xl bg-white/10 text-white text-sm"><input id="loginPass" type="password" placeholder="Password" class="w-full px-3 py-3 rounded-xl bg-white/10 text-white text-sm"><button class="w-full py-3 rounded-xl bg-emerald-500 text-slate-950 font-bold text-sm">Sign in</button><p id="loginErr" class="text-xs text-rose-300 text-center"></p></form>';
+        document.body.appendChild(o);
+        $('loginForm').addEventListener('submit', async (ev) => {
+          ev.preventDefault();
+          try { await loginFn($('loginEmail').value.trim(), $('loginPass').value); }
+          catch (e) { $('loginErr').textContent = 'Login failed. Check email and password.'; }
+        });
+      }
+      o.style.display = 'flex';
+    }
+    function hideLogin() { const o = $('loginOverlay'); if (o) o.style.display = 'none'; }
+
+    function loadScript(src) {
+      return new Promise((res, rej) => { const t = document.createElement('script'); t.src = src; t.onload = res; t.onerror = rej; document.head.appendChild(t); });
+    }
+    async function renderQr() {
+      try {
+        if (!window.qrcode) await loadScript('https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js');
+        const q = window.qrcode(0, 'M');
+        q.addData('QUEUEPASS:' + SALON_ID);
+        q.make();
+        const svg = q.createSvgTag(4, 2).replace(/width="[^"]*"\s+height="[^"]*"/, 'class="w-full h-full"');
+        $('salonQrMini').innerHTML = svg;
+        $('salonQrLarge').innerHTML = svg;
+      } catch (e) {
+        $('salonQrLarge').innerHTML = '<p class="text-xs text-slate-700 p-3">QR needs internet to load.</p>';
+      }
+    }
+
+    async function initFirebase() {
+      if (!hasValidFirebaseConfig(FIREBASE_CONFIG)) {
+        updateSyncIndicator(false, 'Local Cache');
+        return;
+      }
+
+      try {
+        const [appMod, dbMod] = await Promise.all([import(FB_APP_URL), import(FB_DB_URL)]);
+        ({ initializeApp } = appMod);
+        ({ getDatabase, ref, onValue, runTransaction, set } = dbMod);
+        const app = initializeApp(FIREBASE_CONFIG);
+        db = getDatabase(app);
+        const am = await import(FB_AUTH_URL);
+        staffAuth = am.getAuth(app);
+        loginFn = (e, pw) => am.signInWithEmailAndPassword(staffAuth, e, pw);
+        showLogin();
+        am.onAuthStateChanged(staffAuth, (u) => { if (u) hideLogin(); else showLogin(); });
+        const salonRef = ref(db, DB_PATH);
+
+        onValue(salonRef, (snapshot) => {
+          updateSyncIndicator(true, 'Live • Firebase');
+          const data = snapshot.val();
+
+          if (!data || typeof data !== 'object') {
+            state.currentToken = 0; state.lastIssuedToken = 0; state.waitingTokens = [];
+            saveCache(); render();
+            return;
+          }
+
+          state.name = typeof data.name === 'string' && data.name.trim() ? data.name.trim() : SALON_NAME;
+          state.currentToken = Number.isInteger(Number(data.currentToken)) && Number(data.currentToken) >= 0 ? Math.floor(Number(data.currentToken)) : 0;
+          state.lastIssuedToken = Number.isInteger(Number(data.lastIssuedToken)) && Number(data.lastIssuedToken) >= 0 ? Math.floor(Number(data.lastIssuedToken)) : 0;
+          state.waitingTokens = normalizeWaitingTokens(data.waitingTokens);
+
+          saveCache();
+          render();
+        }, () => {
+          updateSyncIndicator(false, 'Offline Cache');
+        });
+      } catch (err) {
+        updateSyncIndicator(false, 'Offline Cache');
+      }
+    }
+
+    // =========================================================================
+    // 4. WEB AUDIO API CHIME FEEDBACK
+    // =========================================================================
+    function ensureAudioContext() {
+      try {
+        if (!audioCtx) {
+          const Ctx = window.AudioContext || window.webkitAudioContext;
+          if (Ctx) audioCtx = new Ctx();
+        }
+        if (audioCtx && audioCtx.state === 'suspended') {
+          audioCtx.resume().catch(() => {});
+        }
+      } catch (err) {}
+    }
+
+    function playChime(type = 'next') {
+      if (state.isMuted) return;
+      ensureAudioContext();
+      if (!audioCtx) return;
+
+      try {
+        const now = audioCtx.currentTime + 0.01;
+        const notes = type === 'next'
+          ? [
+              { freq: 523.25, t: 0.00, d: 0.14 }, // C5
+              { freq: 659.25, t: 0.10, d: 0.16 }, // E5
+              { freq: 783.99, t: 0.20, d: 0.26 }  // G5
+            ]
+          : type === 'skip'
+            ? [
+                { freq: 440.00, t: 0.00, d: 0.12 },
+                { freq: 349.23, t: 0.10, d: 0.18 }
+              ]
+            : [
+                { freq: 659.25, t: 0.00, d: 0.10 }, // E5
+                { freq: 880.00, t: 0.08, d: 0.16 }  // A5
+              ];
+
+        notes.forEach((n) => {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(n.freq, now + n.t);
+          gain.gain.setValueAtTime(0.0001, now + n.t);
+          gain.gain.exponentialRampToValueAtTime(0.18, now + n.t + 0.015);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + n.t + n.d);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(now + n.t);
+          osc.stop(now + n.t + n.d + 0.02);
+        });
+      } catch (err) {}
+    }
+
+    // =========================================================================
+    // 5. TOAST NOTIFICATION
+    // =========================================================================
+    function showToast(message, tone = 'slate') {
+      const box = $('toastBox');
+      const content = $('toastContent');
+      if (!box || !content) return;
+
+      const tones = {
+        emerald: 'bg-emerald-950/95 border-emerald-500/50 text-emerald-200',
+        indigo: 'bg-indigo-950/95 border-indigo-500/50 text-indigo-200',
+        amber: 'bg-amber-950/95 border-amber-500/50 text-amber-200',
+        rose: 'bg-rose-950/95 border-rose-500/50 text-rose-200',
+        slate: 'bg-slate-900/95 border-white/20 text-white'
+      };
+
+      content.className = `px-4 py-3 rounded-2xl border text-xs font-semibold shadow-2xl text-center backdrop-blur-xl ${tones[tone] || tones.slate}`;
+      content.textContent = message;
+
+      box.classList.remove('opacity-0', '-translate-y-3');
+      box.classList.add('opacity-100', 'translate-y-0');
+
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        box.classList.remove('opacity-100', 'translate-y-0');
+        box.classList.add('opacity-0', '-translate-y-3');
+      }, 2600);
+    }
+
+    // =========================================================================
+    // 6. DETERMINISTIC SVG QR CODE GENERATOR FOR SALON_001
+    // =========================================================================
+    function generateQrSvgMarkup() {
+      const size = 21;
+      const matrix = Array.from({ length: size }, () => Array(size).fill(0));
+
+      const drawFinder = (r0, c0) => {
+        for (let r = 0; r < 7; r++) {
+          for (let c = 0; c < 7; c++) {
+            const border = r === 0 || r === 6 || c === 0 || c === 6;
+            const center = r >= 2 && r <= 4 && c >= 2 && c <= 4;
+            matrix[r0 + r][c0 + c] = border || center ? 1 : 0;
+          }
+        }
+      };
+
+      drawFinder(0, 0);
+      drawFinder(0, size - 7);
+      drawFinder(size - 7, 0);
+
+      let seed = 0;
+      const payload = `?salon=${SALON_ID}`;
+      for (let i = 0; i < payload.length; i++) {
+        seed = (seed * 31 + payload.charCodeAt(i)) % 9973;
+      }
+
+      for (let r = 0; r < size; r++) {
+        for (let c = 0; c < size; c++) {
+          const inTopLeft = r < 8 && c < 8;
+          const inTopRight = r < 8 && c >= size - 8;
+          const inBottomLeft = r >= size - 8 && c < 8;
+          if (inTopLeft || inTopRight || inBottomLeft) continue;
+          seed = (seed * 1103515245 + 12345) & 0x7fffffff;
+          matrix[r][c] = (seed >> 16) % 2;
+        }
+      }
+
+      let rects = '';
+      for (let r = 0; r < size; r++) {
+        for (let c = 0; c < size; c++) {
+          if (matrix[r][c]) {
+            rects += `<rect x="${c}" y="${r}" width="1" height="1" fill="#0f172a"/>`;
+          }
+        }
+      }
+      return `<svg viewBox="0 0 ${size} ${size}" class="w-full h-full" shape-rendering="crispEdges">${rects}</svg>`;
+    }
+
+    // =========================================================================
+    // 7. STAFF QUEUE ACTIONS (FIREBASE TRANSACTIONS + LOCAL CACHE FALLBACK)
+    // =========================================================================
+    function toggleMute() {
+      ensureAudioContext();
+      state.isMuted = !state.isMuted;
+      saveCache();
+      render();
+      showToast(state.isMuted ? '🔕 Sound Muted' : '🔔 Sound On', 'slate');
+    }
+
+    async function addWalkInToken() {
+      if (!requireOnline()) return;
+      ensureAudioContext();
+
+      if (db && isFirebaseConnected) {
+        try {
+          const salonRef = ref(db, DB_PATH);
+          const result = await runTx(salonRef, (currentData) => {
+            const base = currentData && typeof currentData === 'object' ? currentData : {
+              name: SALON_NAME,
+              currentToken: 0,
+              lastIssuedToken: 0,
+              waitingTokens: []
+            };
+            const nextToken = (Number(base.lastIssuedToken) || 0) + 1;
+            const waiting = normalizeWaitingTokens(base.waitingTokens);
+            waiting.push(nextToken);
+
+            return {
+              ...base,
+              name: base.name || SALON_NAME,
+              currentToken: Number(base.currentToken) || 0,
+              lastIssuedToken: nextToken,
+              waitingTokens: waiting
+            };
+          });
+
+          if (result.committed && result.snapshot) {
+            const snapVal = result.snapshot.val() || {};
+            const issued = Number(snapVal.lastIssuedToken);
+            playChime('add');
+            showToast(`Walk-in token #${issued} issued`, 'indigo');
+            return;
+          }
+        } catch (err) {
+          showToast('Sync failed. Please retry.', 'rose');
+          return;
+        }
+      }
+
+      // Graceful localStorage fallback
+      const nextNum = state.lastIssuedToken + 1;
+      state.lastIssuedToken = nextNum;
+      state.waitingTokens.push(nextNum);
+      playChime('add');
+      saveCache();
+      render();
+      showToast(`Walk-in token #${nextNum} added`, 'indigo');
+    }
+
+    async function callNextCustomer() {
+      if (!requireOnline()) return;
+      ensureAudioContext();
+      if (state.waitingTokens.length === 0) {
+        showToast('Waiting queue is empty.', 'amber');
+        return;
+      }
+
+      if (db && isFirebaseConnected) {
+        try {
+          const salonRef = ref(db, DB_PATH);
+          let servedToken = null;
+
+          const result = await runTx(salonRef, (currentData) => {
+            const base = currentData && typeof currentData === 'object' ? currentData : {
+              name: SALON_NAME,
+              currentToken: 0,
+              lastIssuedToken: 0,
+              waitingTokens: []
+            };
+            const waiting = normalizeWaitingTokens(base.waitingTokens);
+            if (waiting.length === 0) return base;
+
+            servedToken = waiting.shift();
+            return {
+              ...base,
+              name: base.name || SALON_NAME,
+              currentToken: servedToken,
+              lastIssuedToken: Number(base.lastIssuedToken) || servedToken,
+              waitingTokens: waiting
+            };
+          });
+
+          if (result.committed && servedToken !== null) {
+            playChime('next');
+            showToast(`Now serving token #${servedToken}`, 'emerald');
+            return;
+          }
+          showToast('Waiting queue is empty.', 'amber');
+          return;
+        } catch (err) {
+          showToast('Sync failed. Please retry.', 'rose');
+          return;
+        }
+      }
+
+      // Graceful localStorage fallback
+      const nextToken = state.waitingTokens.shift();
+      state.currentToken = nextToken;
+      playChime('next');
+      saveCache();
+      render();
+      showToast(`Now serving token #${nextToken}`, 'emerald');
+    }
+
+    async function skipToken(tokenNum) {
+      if (!requireOnline()) return;
+      ensureAudioContext();
+
+      if (db && isFirebaseConnected) {
+        try {
+          const salonRef = ref(db, DB_PATH);
+          const result = await runTx(salonRef, (currentData) => {
+            const base = currentData && typeof currentData === 'object' ? currentData : {
+              name: SALON_NAME,
+              currentToken: 0,
+              lastIssuedToken: 0,
+              waitingTokens: []
+            };
+            const waiting = normalizeWaitingTokens(base.waitingTokens).filter((n) => n !== tokenNum);
+            return {
+              ...base,
+              name: base.name || SALON_NAME,
+              currentToken: Number(base.currentToken) || 0,
+              lastIssuedToken: Number(base.lastIssuedToken) || 0,
+              waitingTokens: waiting
+            };
+          });
+
+          if (result.committed) {
+            playChime('skip');
+            showToast(`Token #${tokenNum} skipped`, 'amber');
+            return;
+          }
+        } catch (err) {
+          showToast('Sync failed. Please retry.', 'rose');
+          return;
+        }
+      }
+
+      // Graceful localStorage fallback
+      state.waitingTokens = state.waitingTokens.filter((n) => n !== tokenNum);
+      playChime('skip');
+      saveCache();
+      render();
+      showToast(`Token #${tokenNum} skipped`, 'amber');
+    }
+
+    async function confirmResetDayQueue() {
+      if (!requireOnline()) return;
+      const resetPayload = {
+        name: SALON_NAME,
+        epoch: Date.now(),
+        currentToken: 0,
+        lastIssuedToken: 0,
+        waitingTokens: []
+      };
+
+      if (db && isFirebaseConnected) {
+        try {
+          await set(ref(db, DB_PATH), resetPayload);
+          await set(ref(db, 'pushTokens/' + SALON_ID), null);
+          closeResetModal();
+          showToast('Day queue reset to #0', 'rose');
+          return;
+        } catch (err) {
+          showToast('Sync failed. Please retry.', 'rose');
+          return;
+        }
+      }
+
+      // Graceful localStorage fallback
+      state = {
+        ...DEFAULT_STATE,
+        isMuted: state.isMuted
+      };
+      saveCache();
+      closeResetModal();
+      render();
+      showToast('Day queue reset to #0', 'rose');
+    }
+
+    // =========================================================================
+    // 8. MODALS & UI RENDERER
+    // =========================================================================
+    function openResetModal() {
+      const modal = $('resetModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeResetModal() {
+      const modal = $('resetModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function openQrModal() {
+      const modal = $('qrModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeQrModal() {
+      const modal = $('qrModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function render() {
+      $('muteIcon').textContent = state.isMuted ? '🔕' : '🔔';
+      $('muteLabel').textContent = state.isMuted ? 'Muted' : 'Sound';
+
+      $('currentTokenDisplay').textContent = `#${state.currentToken}`;
+      $('waitingCountDisplay').textContent = `${state.waitingTokens.length}`;
+      $('totalIssuedDisplay').textContent = `${state.lastIssuedToken}`;
+
+      const headerBadge = $('queueHeaderBadge');
+      const listEl = $('waitingQueueList');
+      headerBadge.textContent = `${state.waitingTokens.length} upcoming`;
+
+      if (state.waitingTokens.length === 0) {
+        listEl.innerHTML = `
+          <div class="rounded-2xl border border-dashed border-white/15 p-5 text-center">
+            <p class="text-xs font-semibold text-slate-400">No customers waiting right now.</p>
+            <p class="text-[11px] text-slate-500 mt-1">Tap "Add Walk-in Token" or wait for QR scans.</p>
+          </div>`;
+        return;
+      }
+
+      listEl.innerHTML = state.waitingTokens.map((num, idx) => {
+        const isUpNext = idx === 0;
+        const rowClass = isUpNext
+          ? 'bg-amber-500/12 border-amber-400/35 text-white'
+          : 'bg-white/[0.04] border-white/[0.08] text-slate-200';
+        const badge = isUpNext
+          ? '<span class="px-2 py-0.5 rounded-md bg-amber-400 text-slate-950 text-[10px] font-extrabold">Up Next</span>'
+          : '<span class="px-2 py-0.5 rounded-md bg-white/[0.08] text-slate-300 text-[10px] font-semibold">Waiting</span>';
+
+        return `
+          <div class="flex items-center justify-between px-3.5 py-2.5 rounded-2xl border ${rowClass} transition-all">
+            <div class="flex items-center gap-2.5">
+              <span class="text-sm font-black tabular-nums">#${num}</span>
+              ${badge}
+            </div>
+            <button type="button" data-skip="${num}"
+              class="px-2.5 py-1 rounded-lg bg-white/[0.06] hover:bg-rose-500/20 border border-white/[0.10] hover:border-rose-400/40 text-[10px] font-bold text-slate-300 hover:text-rose-200 transition cursor-pointer">
+              Skip
+            </button>
+          </div>`;
+      }).join('');
+
+      listEl.querySelectorAll('[data-skip]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const num = Number(btn.getAttribute('data-skip'));
+          skipToken(num);
+        });
+      });
+    }
+
+    // =========================================================================
+    // 9. BOOT & EVENT LISTENERS
+    // =========================================================================
+    document.addEventListener('DOMContentLoaded', () => {
+      loadCache();
+
+      renderQr();
+
+      $('btnMuteToggle').addEventListener('click', toggleMute);
+      $('btnCallNext').addEventListener('click', callNextCustomer);
+      $('btnAddWalkIn').addEventListener('click', addWalkInToken);
+
+      $('btnOpenQrModal').addEventListener('click', openQrModal);
+      $('btnCloseQrModal').addEventListener('click', closeQrModal);
+      $('btnDoneQrModal').addEventListener('click', closeQrModal);
+      $('btnPrintQr').addEventListener('click', () => { if (window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform()) showToast('Screenshot this QR to print or share it', 'slate'); else window.print(); });
+
+      $('btnOpenResetModal').addEventListener('click', openResetModal);
+      $('btnCancelReset').addEventListener('click', closeResetModal);
+      $('btnConfirmReset').addEventListener('click', confirmResetDayQueue);
+
+      render();
+      initFirebase();
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,6 @@
+{
+  "appId": "com.royalcut.queuepass",
+  "appName": "QueuePass",
+  "webDir": "www",
+  "server": { "androidScheme": "https" }
+}
