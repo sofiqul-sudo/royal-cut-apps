@@ -1,21 +1,60 @@
 {
   "rules": {
     "salons": {
-      "SALON_001": {
+      "$sid": {
         ".read": true,
-        ".write": "auth != null && (root.child('staff').child(auth.uid).val() === true || (newData.child('currentToken').val() === data.child('currentToken').val() && newData.child('epoch').val() === data.child('epoch').val() && newData.child('lastIssuedToken').val() === data.child('lastIssuedToken').val() + 1))",
-        "currentToken": { ".validate": "newData.isNumber() && newData.val() >= 0" },
-        "lastIssuedToken": { ".validate": "newData.isNumber() && newData.val() >= 0" },
-        "epoch": { ".validate": "newData.isNumber()" },
-        "name": { ".validate": "newData.isString() && newData.val().length < 60" },
-        "waitingTokens": { ".validate": "true" },
-        "$other": { ".validate": false }
+        ".write": "auth != null && (root.child('salonStaff').child($sid).child(auth.uid).val() === true || (data.exists() && newData.child('currentToken').val() === data.child('currentToken').val() && newData.child('epoch').val() === data.child('epoch').val() && newData.child('lastIssuedToken').val() === data.child('lastIssuedToken').val() + 1))",
+        "currentToken": {
+          ".validate": "newData.isNumber() && newData.val() >= 0"
+        },
+        "lastIssuedToken": {
+          ".validate": "newData.isNumber() && newData.val() >= 0"
+        },
+        "epoch": {
+          ".validate": "newData.isNumber()"
+        },
+        "name": {
+          ".validate": "newData.isString() && newData.val().length < 60"
+        },
+        "waitingTokens": {
+          ".validate": "true"
+        },
+        "$other": {
+          ".validate": false
+        }
+      }
+    },
+    "salonSecret": {
+      "$sid": {
+        ".read": "auth != null && root.child('salonStaff').child($sid).child(auth.uid).val() === true",
+        ".write": "auth != null && !data.exists() && newData.isString() && newData.val().length >= 6"
+      }
+    },
+    "salonStaff": {
+      "$sid": {
+        "$uid": {
+          ".read": "auth != null && auth.uid === $uid",
+          ".write": "auth != null && auth.uid === $uid && newData.val() === true && ((!root.child('salonStaff').child($sid).exists() && root.child('salonSecret').child($sid).exists()) || root.child('staffJoin').child(auth.uid).child('code').val() === root.child('salonSecret').child($sid).val())"
+        }
+      }
+    },
+    "staffJoin": {
+      "$uid": {
+        ".write": "auth != null && auth.uid === $uid"
+      }
+    },
+    "userSalon": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        ".write": "auth != null && auth.uid === $uid"
       }
     },
     "pushTokens": {
-      "SALON_001": {
-        ".write": "auth != null && root.child('staff').child(auth.uid).val() === true",
-        "$k": { ".write": "auth != null" }
+      "$sid": {
+        ".write": "auth != null && root.child('salonStaff').child($sid).child(auth.uid).val() === true",
+        "$k": {
+          ".write": "auth != null"
+        }
       }
     }
   }

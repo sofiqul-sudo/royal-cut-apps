@@ -353,7 +353,7 @@
         <div class="space-y-2.5 max-w-xs">
           <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/[0.06] border border-white/[0.12] text-[11px] font-semibold text-emerald-300">
             <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
-            Royal Cut Salon • SALON_001
+            Any salon • Live queue
           </span>
           <h2 class="text-[26px] font-extrabold tracking-tight text-white leading-tight">
             Skip the Wait
@@ -386,7 +386,7 @@
             <h2 id="activeSalonName" class="text-lg font-extrabold text-white leading-tight">Royal Cut Salon</h2>
           </div>
           <span class="px-2.5 py-1 rounded-xl bg-white/[0.07] border border-white/[0.14] text-[10px] font-mono font-semibold text-slate-300 shadow-inner">
-            SALON_001
+            <span id="activeSalonId">—</span>
           </span>
         </div>
 
@@ -591,7 +591,7 @@
     };
 
       const STORAGE_KEY = 'queuepass_single_salon_prod_v1';
-      const SALON_ID = 'SALON_001';
+      let SALON_ID = '';
       const SALON_NAME = 'Royal Cut Salon';
       const RING_DURATION_SECONDS = 30;
       const RING_CIRCUMFERENCE = 2 * Math.PI * 52; // 326.73
@@ -655,7 +655,7 @@ const normalizeTokens = (l) => (Array.isArray(l) ? l : (l && typeof l === 'objec
           state = {
             ...DEFAULT_STATE,
             epoch: Number(parsed.epoch) || 0,
-            salonId: parsed.salonId === SALON_ID ? SALON_ID : null,
+            salonId: typeof parsed.salonId === 'string' && parsed.salonId ? parsed.salonId : null,
             salonName: SALON_NAME,
             assignedToken: assigned,
             currentToken: current,
@@ -731,9 +731,14 @@ const normalizeTokens = (l) => (Array.isArray(l) ? l : (l && typeof l === 'objec
             const am = await import(FB_AUTH_URL);
             await am.signInAnonymously(am.getAuth(app));
           } catch (e) { /* enable Anonymous sign-in in Firebase Auth */ }
+          SALON_ID = state.salonId || SALON_ID;
+          const idEl0 = $('activeSalonId'); if (idEl0) idEl0.textContent = SALON_ID || '—';
+          window.__attachSalon = () => {
+          if (window.__unsubSalon) { window.__unsubSalon(); window.__unsubSalon = null; }
+          if (!SALON_ID) return;
           const salonRef = ref(db, `salons/${SALON_ID}`);
 
-          onValue(salonRef, (snapshot) => {
+          window.__unsubSalon = onValue(salonRef, (snapshot) => {
             isFirebaseConnected = true;
             resolveReady();
             if (syncLabel) syncLabel.textContent = 'Live • Firebase';
@@ -768,6 +773,8 @@ const normalizeTokens = (l) => (Array.isArray(l) ? l : (l && typeof l === 'objec
             isFirebaseConnected = false;
             if (syncLabel) syncLabel.textContent = 'Offline Cache';
           });
+          };
+          window.__attachSalon();
         } catch (err) {
           isFirebaseConnected = false;
           if (syncLabel) syncLabel.textContent = 'Offline Cache';
@@ -990,6 +997,7 @@ const normalizeTokens = (l) => (Array.isArray(l) ? l : (l && typeof l === 'objec
         try {
           let issuedToken = null;
           let currentServing = state.currentToken;
+          if (!SALON_ID) { showToast('Scan the salon QR code first.', 'rose'); return; }
 
           await Promise.race([readyPromise, new Promise((r) => setTimeout(r, 6000))]);
           if (hasValidFirebaseConfig(FIREBASE_CONFIG) && !(db && isFirebaseConnected)) {
@@ -1080,12 +1088,19 @@ const normalizeTokens = (l) => (Array.isArray(l) ? l : (l && typeof l === 'objec
         } catch (e) {}
       }
 
+      function setSalon(id) {
+        SALON_ID = String(id).trim().toUpperCase();
+        state.salonId = SALON_ID;
+        const idEl = $('activeSalonId'); if (idEl) idEl.textContent = SALON_ID;
+        if (window.__attachSalon) window.__attachSalon();
+      }
+
       async function nativeScan(BS) {
         try {
           try { await BS.installGoogleBarcodeScannerModule(); } catch (e) {}
           const res = await BS.scan();
           const v = (res.barcodes && res.barcodes[0] && res.barcodes[0].rawValue) || '';
-          if (v === 'QUEUEPASS:' + SALON_ID) { closeScannerModal(); assignSingleToken(); }
+          if (/^QUEUEPASS:[A-Z0-9]{4,12}$/i.test(v)) { setSalon(v.slice(10)); closeScannerModal(); assignSingleToken(); }
           else showToast('Not a Royal Cut QR code', 'rose');
         } catch (e) { showToast('Scan cancelled', 'slate'); }
       }
@@ -1132,6 +1147,8 @@ const normalizeTokens = (l) => (Array.isArray(l) ? l : (l && typeof l === 'objec
         ensureAudioContext();
         const BS = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.BarcodeScanner;
         if (BS) { await nativeScan(BS); return; }
+        showToast('Camera scan works in the installed app.', 'amber');
+        return;
         const status = $('scannerStatusText');
         if (status) status.textContent = 'Scanning SALON_001...';
 
@@ -1247,7 +1264,7 @@ const normalizeTokens = (l) => (Array.isArray(l) ? l : (l && typeof l === 'objec
         initFirebaseSync();
 
         $('btnMuteToggle').addEventListener('click', toggleMute);
-        $('btnOpenScanner').addEventListener('click', openScannerModal);
+        $('btnOpenScanner').addEventListener('click', () => triggerScanSimulation());
         $('btnCloseScanner').addEventListener('click', closeScannerModal);
         $('btnCancelScanner').addEventListener('click', closeScannerModal);
         $('btnConfirmScan').addEventListener('click', triggerScanSimulation);
@@ -1260,7 +1277,8 @@ const normalizeTokens = (l) => (Array.isArray(l) ? l : (l && typeof l === 'objec
         try {
           const params = new URLSearchParams(window.location.search);
           const salonParam = params.get('salon');
-          if (salonParam && salonParam.toUpperCase() === SALON_ID && !state.assignedToken) {
+          if (salonParam && /^[A-Z0-9]{4,12}$/i.test(salonParam) && !state.assignedToken) {
+            setSalon(salonParam);
             assignSingleToken();
           }
         } catch (err) {}

@@ -457,7 +457,8 @@
     const FB_APP_URL = 'https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js';
     const FB_DB_URL = 'https://www.gstatic.com/firebasejs/11.6.1/firebase-database.js';
     const FB_AUTH_URL = 'https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js';
-    let initializeApp, getDatabase, ref, onValue, runTransaction, set;
+    let initializeApp, getDatabase, ref, onValue, runTransaction, set, get;
+    let unsubSalon = null, attachSalon = null, signingUp = false;
     let staffAuth = null, loginFn = null, signupFn = null;
 
     // =========================================================================
@@ -476,9 +477,9 @@
     };
 
     const STORAGE_KEY = 'royal_cut_salon_staff_prod_v1';
-    const SALON_ID = 'SALON_001';
-    const SALON_NAME = 'Royal Cut Salon';
-    const DB_PATH = `salons/${SALON_ID}`;
+    let SALON_ID = '';
+    let SALON_NAME = 'My Salon';
+    let DB_PATH = '';
 
     const DEFAULT_STATE = {
       name: SALON_NAME,
@@ -580,8 +581,9 @@ const requireOnline = () => { if (hasValidFirebaseConfig(FIREBASE_CONFIG)) { if 
         o = document.createElement('div');
         o.id = 'loginOverlay';
         o.className = 'fixed inset-0 z-[100] flex items-center justify-center p-6 bg-slate-950';
-        o.innerHTML = '<form id="loginForm" class="w-full max-w-xs space-y-3"><h1 class="text-xl font-extrabold text-white text-center">Royal Cut Staff</h1><p id="loginTitle" class="text-sm text-slate-300 text-center">Login</p><input id="loginUser" type="text" autocapitalize="none" autocomplete="username" placeholder="Username" class="' + inp + '"><input id="loginPass" type="password" placeholder="Password" class="' + inp + '"><input id="loginPass2" type="password" placeholder="Confirm password" class="hidden ' + inp + '"><button id="loginBtn" class="w-full py-3 rounded-xl bg-emerald-500 text-slate-950 font-bold text-sm">Login</button><p id="loginErr" class="text-xs text-rose-300 text-center"></p><button type="button" id="loginSwitch" class="w-full text-xs text-emerald-300 underline">New here? Sign up</button></form>';
+        o.innerHTML = '<form id="loginForm" class="w-full max-w-xs space-y-3"><h1 class="text-xl font-extrabold text-white text-center">Royal Cut Staff</h1><p id="loginTitle" class="text-sm text-slate-300 text-center">Login</p><input id="loginUser" type="text" autocapitalize="none" autocomplete="username" placeholder="Username" class="' + inp + '"><input id="loginPass" type="password" placeholder="Password" class="' + inp + '"><input id="loginPass2" type="password" placeholder="Confirm password" class="hidden ' + inp + '"><select id="loginType" class="hidden ' + inp + '"><option value="new">Create my salon</option><option value="join">Join existing salon</option></select><input id="loginSalon" type="text" placeholder="Salon name" class="hidden ' + inp + '"><button id="loginBtn" class="w-full py-3 rounded-xl bg-emerald-500 text-slate-950 font-bold text-sm">Login</button><p id="loginErr" class="text-xs text-rose-300 text-center"></p><button type="button" id="loginSwitch" class="w-full text-xs text-emerald-300 underline">New here? Sign up</button></form>';
         document.body.appendChild(o);
+        $('loginType').addEventListener('change', () => { $('loginSalon').placeholder = $('loginType').value === 'new' ? 'Salon name' : 'Staff code (e.g. K7M2QX-8Y4PZN3A)'; });
         const toEmail = (u) => { u = u.trim().toLowerCase(); return u.includes('@') ? u : u.replace(/[^a-z0-9._-]/g, '') + '@royalcut.app'; };
         $('loginSwitch').addEventListener('click', () => {
           mode = mode === 'login' ? 'signup' : 'login';
@@ -589,6 +591,8 @@ const requireOnline = () => { if (hasValidFirebaseConfig(FIREBASE_CONFIG)) { if 
           $('loginTitle').textContent = su ? 'Create staff account' : 'Login';
           $('loginBtn').textContent = su ? 'Sign up' : 'Login';
           $('loginPass2').classList.toggle('hidden', !su);
+          $('loginType').classList.toggle('hidden', !su);
+          $('loginSalon').classList.toggle('hidden', !su);
           $('loginSwitch').textContent = su ? 'Already have an account? Login' : 'New here? Sign up';
           $('loginErr').textContent = '';
         });
@@ -599,10 +603,10 @@ const requireOnline = () => { if (hasValidFirebaseConfig(FIREBASE_CONFIG)) { if 
           if (!u.includes('@') && u.replace(/[^a-z0-9._-]/gi, '').length < 3) { err.textContent = 'Username: at least 3 letters or numbers.'; return; }
           if (p.length < 6) { err.textContent = 'Password: at least 6 characters.'; return; }
           if (mode === 'signup' && p !== $('loginPass2').value) { err.textContent = 'Passwords do not match.'; return; }
+          if (mode === 'signup' && !$('loginSalon').value.trim()) { err.textContent = 'Enter salon name or staff code.'; return; }
           try {
             if (mode === 'signup') {
-              const cred = await signupFn(toEmail(u), p);
-              await set(ref(db, 'staff/' + cred.user.uid), true);
+              await doSignup(toEmail(u), p, $('loginType').value, $('loginSalon').value.trim());
             } else {
               await loginFn(toEmail(u), p);
             }
@@ -611,6 +615,8 @@ const requireOnline = () => { if (hasValidFirebaseConfig(FIREBASE_CONFIG)) { if 
             err.textContent = c.includes('email-already-in-use') ? 'Username already taken.'
               : (c.includes('invalid-credential') || c.includes('wrong-password') || c.includes('user-not-found')) ? 'Wrong username or password.'
               : c.includes('operation-not-allowed') ? 'Email/Password sign-in is off in Firebase.'
+              : c.includes('badcode') ? 'Wrong staff code. Ask your salon owner.'
+              : String((e && e.message) || '').includes('PERMISSION') ? 'Permission denied. Publish the new Firebase rules.'
               : c.includes('invalid-email') ? 'Use only letters and numbers in username.'
               : 'Failed: ' + (c || (e && e.message) || 'try again');
           }
@@ -624,6 +630,7 @@ const requireOnline = () => { if (hasValidFirebaseConfig(FIREBASE_CONFIG)) { if 
       return new Promise((res, rej) => { const t = document.createElement('script'); t.src = src; t.onload = res; t.onerror = rej; document.head.appendChild(t); });
     }
     async function renderQr() {
+      if (!SALON_ID) return;
       try {
         if (!window.qrcode) await loadScript('https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js');
         const q = window.qrcode(0, 'M');
@@ -637,6 +644,50 @@ const requireOnline = () => { if (hasValidFirebaseConfig(FIREBASE_CONFIG)) { if 
       }
     }
 
+    async function useSalon(sid) {
+      SALON_ID = sid; DB_PATH = 'salons/' + sid;
+      state.currentToken = 0; state.lastIssuedToken = 0; state.waitingTokens = [];
+      render();
+      if (attachSalon) attachSalon();
+      renderQr();
+      try {
+        const code = (await get(ref(db, 'salonSecret/' + sid))).val();
+        let chip = $('codeChip');
+        if (!chip) { chip = document.createElement('div'); chip.id = 'codeChip'; chip.className = 'fixed bottom-1 left-2 z-50 text-[10px] text-slate-500 pointer-events-none'; document.body.appendChild(chip); }
+        chip.textContent = code ? 'Staff code: ' + sid + '-' + code : '';
+      } catch (e) {}
+    }
+
+    async function doSignup(email, pw, type, val) {
+      const rnd = (n) => Array.from(crypto.getRandomValues(new Uint8Array(n)), (b) => 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[b % 32]).join('');
+      signingUp = true;
+      let cred = null;
+      try {
+        cred = await signupFn(email, pw);
+        const uid = cred.user.uid;
+        let sid, code;
+        if (type === 'new') {
+          sid = rnd(6); code = rnd(8);
+          await set(ref(db, 'salonSecret/' + sid), code);
+          await set(ref(db, 'salonStaff/' + sid + '/' + uid), true);
+          await set(ref(db, 'salons/' + sid), { name: val.slice(0, 50), currentToken: 0, lastIssuedToken: 0, epoch: Date.now() });
+        } else {
+          const parts = val.toUpperCase().split('-');
+          if (parts.length !== 2) throw new Error('badcode');
+          sid = parts[0]; code = parts[1];
+          await set(ref(db, 'staffJoin/' + uid), { sid, code });
+          await set(ref(db, 'salonStaff/' + sid + '/' + uid), true);
+        }
+        await set(ref(db, 'userSalon/' + uid), sid);
+        await useSalon(sid);
+        hideLogin();
+        showToast(type === 'new' ? 'Salon created! Staff code is shown at the bottom.' : 'Joined salon.', 'emerald');
+      } catch (e) {
+        if (cred) { try { await cred.user.delete(); } catch (x) {} }
+        throw (type === 'join' ? Object.assign(new Error('badcode'), { code: 'badcode' }) : e);
+      } finally { signingUp = false; }
+    }
+
     async function initFirebase() {
       if (!hasValidFirebaseConfig(FIREBASE_CONFIG)) {
         updateSyncIndicator(false, 'Local Cache');
@@ -646,7 +697,7 @@ const requireOnline = () => { if (hasValidFirebaseConfig(FIREBASE_CONFIG)) { if 
       try {
         const [appMod, dbMod] = await Promise.all([import(FB_APP_URL), import(FB_DB_URL)]);
         ({ initializeApp } = appMod);
-        ({ getDatabase, ref, onValue, runTransaction, set } = dbMod);
+        ({ getDatabase, ref, onValue, runTransaction, set, get } = dbMod);
         const app = initializeApp(FIREBASE_CONFIG);
         db = getDatabase(app);
         const am = await import(FB_AUTH_URL);
@@ -654,10 +705,11 @@ const requireOnline = () => { if (hasValidFirebaseConfig(FIREBASE_CONFIG)) { if 
         loginFn = (e, pw) => am.signInWithEmailAndPassword(staffAuth, e, pw);
         signupFn = (e, pw) => am.createUserWithEmailAndPassword(staffAuth, e, pw);
         showLogin();
-        am.onAuthStateChanged(staffAuth, (u) => { if (u) hideLogin(); else showLogin(); });
+        attachSalon = () => {
+        if (unsubSalon) { unsubSalon(); unsubSalon = null; }
+        if (!SALON_ID) return;
         const salonRef = ref(db, DB_PATH);
-
-        onValue(salonRef, (snapshot) => {
+        unsubSalon = onValue(salonRef, (snapshot) => {
           updateSyncIndicator(true, 'Live • Firebase');
           const data = snapshot.val();
 
@@ -676,6 +728,22 @@ const requireOnline = () => { if (hasValidFirebaseConfig(FIREBASE_CONFIG)) { if 
           render();
         }, () => {
           updateSyncIndicator(false, 'Offline Cache');
+        });
+        };
+        am.onAuthStateChanged(staffAuth, async (u) => {
+          if (signingUp) return;
+          if (!u) { if (unsubSalon) { unsubSalon(); unsubSalon = null; } SALON_ID = ''; DB_PATH = ''; showLogin(); return; }
+          try {
+            const sid = (await get(ref(db, 'userSalon/' + u.uid))).val();
+            if (!sid) {
+              await am.signOut(staffAuth);
+              showLogin();
+              const el = $('loginErr'); if (el) el.textContent = 'This account has no salon. Please sign up again.';
+              return;
+            }
+            await useSalon(sid);
+            hideLogin();
+          } catch (e) { showLogin(); }
         });
       } catch (err) {
         updateSyncIndicator(false, 'Offline Cache');
