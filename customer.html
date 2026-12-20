@@ -1115,12 +1115,19 @@ const normalizeTokens = (l) => (Array.isArray(l) ? l : (l && typeof l === 'objec
 
       async function nativeScan(BS) {
         try {
-          try { await BS.installGoogleBarcodeScannerModule(); } catch (e) {}
+          try {
+            const av = await BS.isGoogleBarcodeScannerModuleAvailable();
+            if (!av.available) {
+              showToast('Downloading scanner. Please try again in a minute.', 'amber');
+              await BS.installGoogleBarcodeScannerModule();
+              return;
+            }
+          } catch (e) {}
           const res = await BS.scan();
           const v = (res.barcodes && res.barcodes[0] && res.barcodes[0].rawValue) || '';
           if (/^QUEUEPASS:[A-Z0-9]{4,12}$/i.test(v)) { setSalon(v.slice(10)); closeScannerModal(); assignSingleToken(); }
           else showToast('Not a Royal Cut QR code', 'rose');
-        } catch (e) { showToast('Scan cancelled', 'slate'); }
+        } catch (e) { showToast('Scan failed: ' + ((e && e.message) || 'cancelled'), 'rose'); }
       }
 
       function resetToHome() {
