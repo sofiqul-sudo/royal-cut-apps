@@ -26,6 +26,14 @@ jobs:
           npx -y tailwindcss@3.4.17 -i tailwind.in.css -o www/tailwind.css --content www/index.html --minify
           jq --arg id "${{ matrix.id }}" --arg n "${{ matrix.name }}" '.appId=$id | .appName=$n' capacitor.config.json > c.tmp && mv c.tmp capacitor.config.json
       - run: npx cap add android
+      - name: App icon
+        continue-on-error: true
+        run: |
+          mkdir assets
+          cp ${{ matrix.app }}-icon-only.png assets/icon-only.png
+          cp ${{ matrix.app }}-icon-foreground.png assets/icon-foreground.png
+          cp ${{ matrix.app }}-icon-background.png assets/icon-background.png
+          npx -y @capacitor/assets generate --android
       - run: npx cap sync android
       - run: cd android && ./gradlew assembleDebug
       - run: cp android/app/build/outputs/apk/debug/app-debug.apk ${{ matrix.app }}.apk
