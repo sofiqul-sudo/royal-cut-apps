@@ -825,6 +825,7 @@ const normalizeTokens = (l) => (Array.isArray(l) ? l : (l && typeof l === 'objec
       }
 
       function playMelodyPhrase() {
+        if (QW) return;
         ensureAudioContext();
         if (!audioCtx) return;
 
@@ -937,6 +938,7 @@ const normalizeTokens = (l) => (Array.isArray(l) ? l : (l && typeof l === 'objec
       }
 
       function stopRingtone(silent = false) {
+        if (QW && !silent) QW.stopRing().catch(() => {});
         if (ringLoopInterval) {
           clearInterval(ringLoopInterval);
           ringLoopInterval = null;
@@ -1055,6 +1057,7 @@ const normalizeTokens = (l) => (Array.isArray(l) ? l : (l && typeof l === 'objec
           render();
           showToast(`Token #${issuedToken} assigned at Royal Cut Salon!`, 'emerald');
           registerPush();
+          startWatch();
 
           if (state.currentToken === state.assignedToken) {
             state.lastAlertedToken = state.assignedToken;
@@ -1066,6 +1069,16 @@ const normalizeTokens = (l) => (Array.isArray(l) ? l : (l && typeof l === 'objec
         } finally {
           isAssigningToken = false;
         }
+      }
+
+      const QW = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.QueueWatch;
+      function startWatch() {
+        if (!QW || !state.assignedToken || !SALON_ID) return;
+        QW.start({
+          apiKey: FIREBASE_CONFIG.apiKey, appId: FIREBASE_CONFIG.appId || '1:1:android:1',
+          dbUrl: FIREBASE_CONFIG.databaseURL, salon: SALON_ID,
+          ticket: state.assignedToken, epoch: state.epoch || 0
+        }).catch(() => {});
       }
 
       let pushListening = false;
@@ -1107,6 +1120,7 @@ const normalizeTokens = (l) => (Array.isArray(l) ? l : (l && typeof l === 'objec
 
       function resetToHome() {
         stopRingtone(true);
+        if (QW) QW.stop().catch(() => {});
         state = {
           ...DEFAULT_STATE,
           muted: state.muted
@@ -1262,6 +1276,7 @@ const normalizeTokens = (l) => (Array.isArray(l) ? l : (l && typeof l === 'objec
       document.addEventListener('DOMContentLoaded', () => {
         loadState();
         initFirebaseSync();
+      if (QW) { QW.askPermissions().catch(() => {}); if (state.assignedToken) startWatch(); }
 
         $('btnMuteToggle').addEventListener('click', toggleMute);
         $('btnOpenScanner').addEventListener('click', () => triggerScanSimulation());
