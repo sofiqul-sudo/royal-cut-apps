@@ -9,8 +9,8 @@ jobs:
     strategy:
       matrix:
         include:
-          - { app: customer, id: com.royalcut.queuepass, name: QueuePass }
-          - { app: staff, id: com.royalcut.staff, name: "Royal Cut Staff" }
+          - { app: customer, id: com.royalcut.queuepass, name: Queue Pass }
+          - { app: staff, id: com.royalcut.staff, name: "Queue Pass Staff" }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
