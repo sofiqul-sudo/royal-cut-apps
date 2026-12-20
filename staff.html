@@ -458,7 +458,7 @@
     const FB_DB_URL = 'https://www.gstatic.com/firebasejs/11.6.1/firebase-database.js';
     const FB_AUTH_URL = 'https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js';
     let initializeApp, getDatabase, ref, onValue, runTransaction, set;
-    let staffAuth = null, loginFn = null;
+    let staffAuth = null, loginFn = null, signupFn = null;
 
     // =========================================================================
     // 1. FIREBASE CONFIGURATION PLACEHOLDER
@@ -575,15 +575,45 @@ const requireOnline = () => { if (hasValidFirebaseConfig(FIREBASE_CONFIG)) { if 
     function showLogin() {
       let o = $('loginOverlay');
       if (!o) {
+        let mode = 'login';
+        const inp = 'w-full px-3 py-3 rounded-xl bg-white/10 text-white text-sm';
         o = document.createElement('div');
         o.id = 'loginOverlay';
         o.className = 'fixed inset-0 z-[100] flex items-center justify-center p-6 bg-slate-950';
-        o.innerHTML = '<form id="loginForm" class="w-full max-w-xs space-y-3"><h1 class="text-xl font-extrabold text-white text-center">Royal Cut Staff Login</h1><input id="loginEmail" type="email" placeholder="Email" class="w-full px-3 py-3 rounded-xl bg-white/10 text-white text-sm"><input id="loginPass" type="password" placeholder="Password" class="w-full px-3 py-3 rounded-xl bg-white/10 text-white text-sm"><button class="w-full py-3 rounded-xl bg-emerald-500 text-slate-950 font-bold text-sm">Sign in</button><p id="loginErr" class="text-xs text-rose-300 text-center"></p></form>';
+        o.innerHTML = '<form id="loginForm" class="w-full max-w-xs space-y-3"><h1 class="text-xl font-extrabold text-white text-center">Royal Cut Staff</h1><p id="loginTitle" class="text-sm text-slate-300 text-center">Login</p><input id="loginUser" type="text" autocapitalize="none" autocomplete="username" placeholder="Username" class="' + inp + '"><input id="loginPass" type="password" placeholder="Password" class="' + inp + '"><input id="loginPass2" type="password" placeholder="Confirm password" class="hidden ' + inp + '"><button id="loginBtn" class="w-full py-3 rounded-xl bg-emerald-500 text-slate-950 font-bold text-sm">Login</button><p id="loginErr" class="text-xs text-rose-300 text-center"></p><button type="button" id="loginSwitch" class="w-full text-xs text-emerald-300 underline">New here? Sign up</button></form>';
         document.body.appendChild(o);
+        const toEmail = (u) => { u = u.trim().toLowerCase(); return u.includes('@') ? u : u.replace(/[^a-z0-9._-]/g, '') + '@royalcut.app'; };
+        $('loginSwitch').addEventListener('click', () => {
+          mode = mode === 'login' ? 'signup' : 'login';
+          const su = mode === 'signup';
+          $('loginTitle').textContent = su ? 'Create staff account' : 'Login';
+          $('loginBtn').textContent = su ? 'Sign up' : 'Login';
+          $('loginPass2').classList.toggle('hidden', !su);
+          $('loginSwitch').textContent = su ? 'Already have an account? Login' : 'New here? Sign up';
+          $('loginErr').textContent = '';
+        });
         $('loginForm').addEventListener('submit', async (ev) => {
           ev.preventDefault();
-          try { await loginFn($('loginEmail').value.trim(), $('loginPass').value); }
-          catch (e) { $('loginErr').textContent = 'Login failed. Check email and password.'; }
+          const u = $('loginUser').value.trim(), p = $('loginPass').value, err = $('loginErr');
+          err.textContent = '';
+          if (!u.includes('@') && u.replace(/[^a-z0-9._-]/gi, '').length < 3) { err.textContent = 'Username: at least 3 letters or numbers.'; return; }
+          if (p.length < 6) { err.textContent = 'Password: at least 6 characters.'; return; }
+          if (mode === 'signup' && p !== $('loginPass2').value) { err.textContent = 'Passwords do not match.'; return; }
+          try {
+            if (mode === 'signup') {
+              const cred = await signupFn(toEmail(u), p);
+              await set(ref(db, 'staff/' + cred.user.uid), true);
+            } else {
+              await loginFn(toEmail(u), p);
+            }
+          } catch (e) {
+            const c = (e && e.code) || '';
+            err.textContent = c.includes('email-already-in-use') ? 'Username already taken.'
+              : (c.includes('invalid-credential') || c.includes('wrong-password') || c.includes('user-not-found')) ? 'Wrong username or password.'
+              : c.includes('operation-not-allowed') ? 'Email/Password sign-in is off in Firebase.'
+              : c.includes('invalid-email') ? 'Use only letters and numbers in username.'
+              : 'Failed: ' + (c || (e && e.message) || 'try again');
+          }
         });
       }
       o.style.display = 'flex';
@@ -622,6 +652,7 @@ const requireOnline = () => { if (hasValidFirebaseConfig(FIREBASE_CONFIG)) { if 
         const am = await import(FB_AUTH_URL);
         staffAuth = am.getAuth(app);
         loginFn = (e, pw) => am.signInWithEmailAndPassword(staffAuth, e, pw);
+        signupFn = (e, pw) => am.createUserWithEmailAndPassword(staffAuth, e, pw);
         showLogin();
         am.onAuthStateChanged(staffAuth, (u) => { if (u) hideLogin(); else showLogin(); });
         const salonRef = ref(db, DB_PATH);
