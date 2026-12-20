@@ -1071,14 +1071,19 @@ const normalizeTokens = (l) => (Array.isArray(l) ? l : (l && typeof l === 'objec
         }
       }
 
-      const QW = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.QueueWatch;
+      function nativePlugin(name) {
+        const C = window.Capacitor;
+        if (!C || !C.isNativePlatform || !C.isNativePlatform() || !C.registerPlugin) return null;
+        try { return C.registerPlugin(name); } catch (e) { return null; }
+      }
+      const QW = nativePlugin('QueueWatch');
       function startWatch() {
         if (!QW || !state.assignedToken || !SALON_ID) return;
         QW.start({
           apiKey: FIREBASE_CONFIG.apiKey, appId: FIREBASE_CONFIG.appId || '1:1:android:1',
           dbUrl: FIREBASE_CONFIG.databaseURL, salon: SALON_ID,
           ticket: state.assignedToken, epoch: state.epoch || 0
-        }).catch(() => {});
+        }).then(() => showToast('Background alerts ON', 'emerald')).catch(() => showToast('Background alert service failed', 'rose'));
       }
 
       let pushListening = false;
@@ -1159,7 +1164,7 @@ const normalizeTokens = (l) => (Array.isArray(l) ? l : (l && typeof l === 'objec
 
       async function triggerScanSimulation() {
         ensureAudioContext();
-        const BS = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.BarcodeScanner;
+        const BS = nativePlugin('BarcodeScanner');
         if (BS) { await nativeScan(BS); return; }
         showToast('Camera scan works in the installed app.', 'amber');
         return;
