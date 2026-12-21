@@ -8,6 +8,7 @@ import android.app.Service;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.media.AudioAttributes;
+import android.media.AudioManager;
 import android.media.MediaPlayer;
 import android.media.RingtoneManager;
 import android.net.Uri;
@@ -15,6 +16,7 @@ import android.os.Build;
 import android.os.Handler;
 import android.os.IBinder;
 import android.os.Looper;
+import android.widget.Toast;
 import androidx.core.app.NotificationCompat;
 import com.google.firebase.FirebaseApp;
 import com.google.firebase.FirebaseOptions;
@@ -23,6 +25,8 @@ import com.google.firebase.database.DatabaseError;
 import com.google.firebase.database.DatabaseReference;
 import com.google.firebase.database.FirebaseDatabase;
 import com.google.firebase.database.ValueEventListener;
+import java.util.ArrayList;
+import java.util.List;
 
 public class QueueWatchService extends Service {
     static volatile QueueWatchService instance;
@@ -113,21 +117,38 @@ public class QueueWatchService extends Service {
     }
 
     private void ring() {
+        stopRing();
         try {
-            stopRing();
-            int res = getResources().getIdentifier("alert_ringtone", "raw", getPackageName());
-            Uri u = res != 0 ? Uri.parse("android.resource://" + getPackageName() + "/" + res)
-                             : RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM);
-            player = new MediaPlayer();
-            player.setDataSource(this, u);
-            player.setAudioAttributes(new AudioAttributes.Builder()
-                    .setUsage(AudioAttributes.USAGE_ALARM)
-                    .setContentType(AudioAttributes.CONTENT_TYPE_MUSIC).build());
-            player.setLooping(true);
-            player.prepare();
-            player.start();
-            h.postDelayed(stopRunnable, 30000);
+            AudioManager am = (AudioManager) getSystemService(AUDIO_SERVICE);
+            int max = am.getStreamMaxVolume(AudioManager.STREAM_ALARM);
+            if (am.getStreamVolume(AudioManager.STREAM_ALARM) < max * 0.6) {
+                am.setStreamVolume(AudioManager.STREAM_ALARM, (int) (max * 0.8), 0);
+            }
         } catch (Exception e) {}
+        List<Uri> list = new ArrayList<>();
+        int res = getResources().getIdentifier("alert_ringtone", "raw", getPackageName());
+        if (res != 0) list.add(Uri.parse("android.resource://" + getPackageName() + "/" + res));
+        list.add(RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM));
+        list.add(RingtoneManager.getDefaultUri(RingtoneManager.TYPE_RINGTONE));
+        list.add(RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION));
+        for (Uri u : list) {
+            MediaPlayer mp = new MediaPlayer();
+            try {
+                mp.setAudioAttributes(new AudioAttributes.Builder()
+                        .setUsage(AudioAttributes.USAGE_ALARM)
+                        .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION).build());
+                mp.setDataSource(this, u);
+                mp.setLooping(true);
+                mp.prepare();
+                mp.start();
+                player = mp;
+                h.postDelayed(stopRunnable, 30000);
+                return;
+            } catch (Exception e) {
+                try { mp.release(); } catch (Exception x) {}
+            }
+        }
+        Toast.makeText(this, "Ringtone could not play", Toast.LENGTH_LONG).show();
     }
 
     void postStopRing() { h.post(stopRunnable); }
