@@ -353,7 +353,7 @@
         <div class="space-y-2.5 max-w-xs">
           <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/[0.06] border border-white/[0.12] text-[11px] font-semibold text-emerald-300">
             <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
-            Any salon • Live queue
+            Any salon • Live queue • v5
           </span>
           <h2 class="text-[26px] font-extrabold tracking-tight text-white leading-tight">
             Skip the Wait
@@ -1073,8 +1073,12 @@ const normalizeTokens = (l) => (Array.isArray(l) ? l : (l && typeof l === 'objec
 
       function nativePlugin(name) {
         const C = window.Capacitor;
-        if (!C || !C.isNativePlatform || !C.isNativePlatform() || !C.registerPlugin) return null;
-        try { return C.registerPlugin(name); } catch (e) { return null; }
+        if (C && typeof C.nativePromise === 'function') {
+          return new Proxy({}, { get: (_, m) => (o) => C.nativePromise(name, String(m), o || {}) });
+        }
+        if (C && C.Plugins && C.Plugins[name]) return C.Plugins[name];
+        try { if (C && C.registerPlugin && C.isNativePlatform && C.isNativePlatform()) return C.registerPlugin(name); } catch (e) {}
+        return null;
       }
       const QW = nativePlugin('QueueWatch');
       function startWatch() {
@@ -1173,7 +1177,7 @@ const normalizeTokens = (l) => (Array.isArray(l) ? l : (l && typeof l === 'objec
         ensureAudioContext();
         const BS = nativePlugin('BarcodeScanner');
         if (BS) { await nativeScan(BS); return; }
-        showToast('Camera scan works in the installed app.', 'amber');
+        showToast('Scanner unavailable [cap=' + !!window.Capacitor + ' np=' + typeof (window.Capacitor && window.Capacitor.nativePromise) + ' ab=' + !!window.androidBridge + ']', 'amber');
         return;
         const status = $('scannerStatusText');
         if (status) status.textContent = 'Scanning SALON_001...';
