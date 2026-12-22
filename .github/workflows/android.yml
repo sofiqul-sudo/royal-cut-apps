@@ -7,9 +7,10 @@ jobs:
   build:
     runs-on: ubuntu-latest
     strategy:
+      fail-fast: false
       matrix:
         include:
-          - { app: customer, id: com.royalcut.queuepass, name: Queue Pass }
+          - { app: customer, id: com.royalcut.queuepass, name: "Queue Pass" }
           - { app: staff, id: com.royalcut.staff, name: "Queue Pass Staff" }
     steps:
       - uses: actions/checkout@v4
@@ -54,7 +55,22 @@ jobs:
           cp ${{ matrix.app }}-icon-background.png assets/icon-background.png
           npx -y @capacitor/assets generate --android
       - run: npx cap sync android
-      - run: cd android && ./gradlew assembleDebug
+      - name: Build APK (Maven mirror and retries)
+        run: |
+          mkdir -p ~/.gradle/init.d
+          cat > ~/.gradle/init.d/mirror.gradle <<'EOF'
+          allprojects {
+            buildscript { repositories { maven { url 'https://maven-central.storage-download.googleapis.com/maven2/' } } }
+            repositories { maven { url 'https://maven-central.storage-download.googleapis.com/maven2/' } }
+          }
+          EOF
+          cd android
+          for i in 1 2 3; do
+            ./gradlew assembleDebug --no-daemon && break
+            echo "Build failed, retrying..."
+            sleep 20
+            [ $i -eq 3 ] && exit 1
+          done
       - run: cp android/app/build/outputs/apk/debug/app-debug.apk ${{ matrix.app }}.apk
       - uses: softprops/action-gh-release@v2
         with:
