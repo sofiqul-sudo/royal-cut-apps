@@ -353,7 +353,7 @@
         <div class="space-y-2.5 max-w-xs">
           <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/[0.06] border border-white/[0.12] text-[11px] font-semibold text-emerald-300">
             <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
-            Any salon • Live queue • v5
+            Any salon • Live queue • v7
           </span>
           <h2 class="text-[26px] font-extrabold tracking-tight text-white leading-tight">
             Skip the Wait
@@ -825,7 +825,7 @@ const normalizeTokens = (l) => (Array.isArray(l) ? l : (l && typeof l === 'objec
       }
 
       function playMelodyPhrase() {
-        if (QW) return;
+        if (QW && watchOn) return;
         ensureAudioContext();
         if (!audioCtx) return;
 
@@ -1081,13 +1081,14 @@ const normalizeTokens = (l) => (Array.isArray(l) ? l : (l && typeof l === 'objec
         return null;
       }
       const QW = nativePlugin('QueueWatch');
+      let watchOn = false;
       function startWatch() {
         if (!QW || !state.assignedToken || !SALON_ID) return;
         QW.start({
           apiKey: FIREBASE_CONFIG.apiKey, appId: FIREBASE_CONFIG.appId || '1:1:android:1',
           dbUrl: FIREBASE_CONFIG.databaseURL, salon: SALON_ID,
           ticket: state.assignedToken, epoch: state.epoch || 0
-        }).then(() => showToast('Background alerts ON', 'emerald')).catch(() => showToast('Background alert service failed', 'rose'));
+        }).then(() => { watchOn = true; showToast('Background alerts ON', 'emerald'); }).catch((e) => { watchOn = false; showToast('Alert service failed: ' + ((e && e.message) || 'unknown'), 'rose'); });
       }
 
       let pushListening = false;
@@ -1292,7 +1293,18 @@ const normalizeTokens = (l) => (Array.isArray(l) ? l : (l && typeof l === 'objec
       document.addEventListener('DOMContentLoaded', () => {
         loadState();
         initFirebaseSync();
-      if (QW) { QW.askPermissions().catch(() => {}); if (state.assignedToken) startWatch(); }
+      if (QW) {
+        QW.askPermissions().catch(() => {});
+        if (state.assignedToken) startWatch();
+        const tb = document.createElement('button');
+        tb.textContent = '🔔 Test ringtone';
+        tb.className = 'mt-3 w-full py-3 rounded-2xl bg-white/10 text-white text-sm font-semibold';
+        $('btnOpenScanner').insertAdjacentElement('afterend', tb);
+        tb.addEventListener('click', () => {
+          QW.testRing().then((r) => alert('Played: ' + (r.played || 'NONE') + '\nCustom file found: ' + r.rawFound + '\nAlarm volume: ' + r.alarmVol + '\nErrors: ' + (r.errors || 'none')))
+            .catch((e) => alert('Test failed: ' + ((e && e.message) || e)));
+        });
+      }
 
         $('btnMuteToggle').addEventListener('click', toggleMute);
         $('btnOpenScanner').addEventListener('click', () => triggerScanSimulation());

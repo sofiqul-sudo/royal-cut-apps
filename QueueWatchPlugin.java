@@ -6,10 +6,19 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.net.Uri;
+import android.media.AudioAttributes;
+import android.media.AudioManager;
+import android.media.MediaPlayer;
+import android.media.RingtoneManager;
 import android.os.Build;
+import android.os.Handler;
+import android.os.Looper;
 import android.os.PowerManager;
 import android.provider.Settings;
 import androidx.core.content.ContextCompat;
+import java.util.ArrayList;
+import java.util.List;
+import com.getcapacitor.JSObject;
 import com.getcapacitor.PermissionState;
 import com.getcapacitor.Plugin;
 import com.getcapacitor.PluginCall;
@@ -70,6 +79,53 @@ public class QueueWatchPlugin extends Plugin {
             .apply();
         try { ContextCompat.startForegroundService(c, new Intent(c, QueueWatchService.class)); } catch (Exception e) {}
         call.resolve();
+    }
+
+    private static MediaPlayer testPlayer;
+
+    @PluginMethod
+    public void testRing(PluginCall call) {
+        Context c = getContext();
+        JSObject out = new JSObject();
+        int res = c.getResources().getIdentifier("alert_ringtone", "raw", c.getPackageName());
+        out.put("rawFound", res != 0);
+        try {
+            AudioManager am = (AudioManager) c.getSystemService(Context.AUDIO_SERVICE);
+            int max = am.getStreamMaxVolume(AudioManager.STREAM_ALARM);
+            int cur = am.getStreamVolume(AudioManager.STREAM_ALARM);
+            out.put("alarmVol", cur + "/" + max);
+            if (cur < max * 0.6) am.setStreamVolume(AudioManager.STREAM_ALARM, (int) (max * 0.8), 0);
+        } catch (Exception e) { out.put("alarmVol", "unknown"); }
+        List<Uri> uris = new ArrayList<>();
+        List<String> names = new ArrayList<>();
+        if (res != 0) { uris.add(Uri.parse("android.resource://" + c.getPackageName() + "/" + res)); names.add("custom"); }
+        uris.add(RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM)); names.add("default-alarm");
+        uris.add(RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION)); names.add("default-notification");
+        StringBuilder errs = new StringBuilder();
+        for (int i = 0; i < uris.size(); i++) {
+            MediaPlayer mp = new MediaPlayer();
+            try {
+                mp.setAudioAttributes(new AudioAttributes.Builder()
+                        .setUsage(AudioAttributes.USAGE_ALARM)
+                        .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION).build());
+                mp.setDataSource(c, uris.get(i));
+                mp.prepare();
+                mp.start();
+                if (testPlayer != null) { try { testPlayer.release(); } catch (Exception x) {} }
+                testPlayer = mp;
+                final MediaPlayer fp = mp;
+                new Handler(Looper.getMainLooper()).postDelayed(() -> {
+                    try { fp.stop(); fp.release(); } catch (Exception x) {}
+                }, 6000);
+                out.put("played", names.get(i));
+                break;
+            } catch (Exception e) {
+                errs.append(names.get(i)).append(": ").append(e.getClass().getSimpleName()).append(" ").append(e.getMessage()).append("; ");
+                try { mp.release(); } catch (Exception x) {}
+            }
+        }
+        out.put("errors", errs.toString());
+        call.resolve(out);
     }
 
     @PluginMethod
